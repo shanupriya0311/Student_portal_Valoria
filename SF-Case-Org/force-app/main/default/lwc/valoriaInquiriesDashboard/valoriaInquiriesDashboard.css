@@ -1,0 +1,631 @@
+/* =========================================================================
+   Valoria Client Inquiries Dashboard - SLDS LIGHT MODE
+   Clean, modern Salesforce Lightning experience with crisp typography and card depth.
+   ========================================================================= */
+
+:host {
+    display: block;
+    background-color: #f8fafc;
+    min-height: 100%;
+    color: #0f172a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.light-dashboard-container {
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+/* Header Card */
+.header-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+.brand-badge-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #0f172a;
+    color: #ffffff;
+}
+
+.valoria-sub-badge {
+    background: #0f172a;
+    color: #94a3b8;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.main-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+}
+
+/* View Switcher */
+.view-switch-group {
+    display: inline-flex;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 3px;
+}
+
+.view-switch-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.view-switch-btn:hover {
+    color: #0f172a;
+}
+
+.view-switch-btn.active {
+    background: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* KPI Cards */
+.kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+}
+
+.kpi-total { border-top: 3px solid #64748b; }
+.kpi-new { border-top: 3px solid #2563eb; }
+.kpi-review { border-top: 3px solid #d97706; }
+.kpi-contacted { border-top: 3px solid #7c3aed; }
+.kpi-qualified { border-top: 3px solid #059669; }
+
+.kpi-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+
+.kpi-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+    margin-bottom: 2px;
+}
+
+.text-blue { color: #2563eb; }
+.text-amber { color: #d97706; }
+.text-purple { color: #7c3aed; }
+.text-green { color: #059669; }
+
+.kpi-sub {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+/* Toolbar Card */
+.toolbar-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+}
+
+.pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pill {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.pill:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.pill.active {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.1);
+}
+
+/* =========================================================================
+   Inquiry Cards Grid View
+   ========================================================================= */
+
+.inquiry-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 300px;
+    height: 100%;
+}
+
+.inquiry-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 6px 16px -2px rgba(0, 0, 0, 0.08);
+}
+
+/* Card Header Row */
+.card-header-row {
+    width: 100%;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 12px;
+}
+
+.inq-id-pill {
+    display: inline-block;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+.source-tag {
+    display: inline-block;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+/* Client Name & Heading */
+.card-client-block {
+    width: 100%;
+}
+
+.client-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.3;
+    margin: 0;
+}
+
+.job-company {
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.job-text {
+    color: #475569;
+    font-weight: 500;
+}
+
+.company-text {
+    color: #0f172a;
+    font-weight: 600;
+}
+
+.dot-separator {
+    margin: 0 6px;
+    color: #94a3b8;
+}
+
+.text-slate {
+    color: #64748b;
+}
+
+/* Status Badges */
+.badge-status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.badge-new {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+}
+
+.badge-review {
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+}
+
+.badge-contacted {
+    background: #faf5ff;
+    color: #6b21a8;
+    border: 1px solid #e9d5ff;
+}
+
+.badge-qualified {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.badge-closed {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+/* Contact chips */
+.contact-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: #475569;
+}
+
+.chip-link {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.chip-link:hover {
+    text-decoration: underline;
+}
+
+/* Project Scope Preview */
+.scope-preview-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #3b82f6;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #334155;
+    width: 100%;
+    margin-top: 4px;
+    margin-bottom: 8px;
+}
+
+.scope-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+
+.scope-body {
+    margin: 0;
+    color: #1e293b;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Tags Row */
+.tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+}
+
+.tech-tag {
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 6px;
+}
+
+.budget-tag {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 6px;
+}
+
+.timeline-tag {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 6px;
+}
+
+/* Card Footer Row */
+.card-footer-row {
+    width: 100%;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 14px;
+    margin-top: auto;
+}
+
+.created-time {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.action-btn-wrapper {
+    flex-shrink: 0;
+}
+
+/* =========================================================================
+   Table View SLDS Styling
+   ========================================================================= */
+
+.table-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
+}
+
+.custom-inquiry-table th {
+    background-color: #f8fafc;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #475569;
+    padding: 12px 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.custom-inquiry-table td {
+    padding: 12px 14px;
+    vertical-align: middle;
+    font-size: 13px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.custom-inquiry-table tr:hover td {
+    background-color: #f8fafc;
+}
+
+.table-inq-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.table-inq-id:hover {
+    text-decoration: underline;
+}
+
+.table-client-name {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.table-company {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.table-sub-text {
+    font-size: 11.5px;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+.table-track-pill {
+    display: inline-block;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.table-budget {
+    font-weight: 700;
+    color: #047857;
+    font-size: 12px;
+}
+
+/* =========================================================================
+   Inspection & Review Modal (Light Mode)
+   ========================================================================= */
+
+.modal-light-header {
+    background: #0f172a;
+    color: #ffffff;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    padding: 20px;
+}
+
+.modal-light-header h2 {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.modal-sub-text {
+    color: #94a3b8;
+}
+
+.modal-light-body {
+    background: #f8fafc;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.modal-light-footer {
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    padding: 14px 20px;
+}
+
+.contact-action-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.avatar-initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.lead-full-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.detail-section-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+    height: 100%;
+}
+
+.section-heading {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 6px;
+}
+
+.field-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    margin-bottom: 8px;
+}
+
+.field-label {
+    color: #64748b;
+    font-weight: 500;
+}
+
+.field-value {
+    color: #0f172a;
+    font-weight: 600;
+    text-align: right;
+}
+
+.highlight-value {
+    color: #2563eb;
+}
+
+.scope-full-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.full-scope-text {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #1e293b;
+    white-space: pre-wrap;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 14px;
+    border-radius: 8px;
+}
+
+.admin-controls-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+/* Empty State */
+.empty-card {
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.empty-icon {
+    --sds-c-icon-color-foreground-default: #94a3b8;
+}

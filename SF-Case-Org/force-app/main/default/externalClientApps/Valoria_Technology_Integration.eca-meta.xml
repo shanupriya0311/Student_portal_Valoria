@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExternalClientApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <contactEmail>contact@valoriatech.page</contactEmail>
+    <distributionState>Local</distributionState>
+    <iconUrl>https://drive.google.com/file/d/1Zdue0cjOW1Ae64h44KRebJF1vOhQFlwk/view?usp=sharing</iconUrl>
+    <isProtected>false</isProtected>
+    <label>Valoria Technology Integration</label>
+    <logoUrl>https://drive.google.com/file/d/1Zdue0cjOW1Ae64h44KRebJF1vOhQFlwk/view?usp=sharing</logoUrl>
+    <orgScopedExternalApp>00DgL00000hxxHr:Valoria_Technology_Integration</orgScopedExternalApp>
+</ExternalClientApplication>

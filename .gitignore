@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*
+!.env.example
+
+# Salesforce cache & credentials
+.sf/
+.sfdx/
+
+# MacOS & OS files
+.DS_Store
+Thumbs.db

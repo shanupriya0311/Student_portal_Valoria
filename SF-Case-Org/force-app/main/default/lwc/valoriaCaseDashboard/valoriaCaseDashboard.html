@@ -1,0 +1,453 @@
+<template>
+    <div class="valoria-dashboard-container">
+        <!-- Top App Bar with Valoria Brand -->
+        <header class="valoria-header-card">
+            <div class="valoria-brand-group">
+                <div class="valoria-logo-box">
+                    <svg class="valoria-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 48V29a22 22 0 0 1 44 0v19H43c-7 0-10-4-11-12-1 8-4 12-11 12H10Z" stroke="#e6c982" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="32" cy="27" r="8" stroke="#e6c982" stroke-width="2.5"/>
+                        <path d="M10 48h11c7 0 10 4 11 12 1-8 4-12 11-12h11" stroke="#e6c982" stroke-width="2.5"/>
+                    </svg>
+                </div>
+                <div class="valoria-titles">
+                    <div class="valoria-title-row">
+                        <h1 class="brand-title">VALORIA</h1>
+                        <span class="hub-badge">ADMISSIONS DESK</span>
+                    </div>
+                    <p class="brand-sub">Applicant Details Verification & Case Tracking Dashboard</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="v-btn v-btn-secondary" onclick={handleRefresh} title="Force refresh cases from database">
+                    <svg class="btn-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 4v6h-6M1 20v-6h6"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                    Refresh Records
+                </button>
+            </div>
+        </header>
+
+        <!-- KPI Metrics Ribbon (Clicking any tile filters immediately) -->
+        <section class="kpi-ribbon">
+            <div class="kpi-tile" onclick={handleFilterAll} title="Filter by All Cases">
+                <span class="kpi-label">TOTAL CASES</span>
+                <span class="kpi-value">{computedStats.total}</span>
+                <span class="kpi-sub">All applicant queries</span>
+            </div>
+
+            <div class="kpi-tile kpi-submitted" onclick={handleFilterSubmitted} title="Filter by Submitted">
+                <span class="kpi-label">SUBMITTED (NEW)</span>
+                <span class="kpi-value text-blue">{computedStats.submitted}</span>
+                <span class="kpi-sub">Awaiting initial review</span>
+            </div>
+
+            <div class="kpi-tile kpi-review" onclick={handleFilterInReview} title="Filter by In Review">
+                <span class="kpi-label">IN REVIEW</span>
+                <span class="kpi-value text-amber">{computedStats.inReview}</span>
+                <span class="kpi-sub">Under active inspection</span>
+            </div>
+
+            <div class="kpi-tile kpi-approved" onclick={handleFilterApproved} title="Filter by Approved">
+                <span class="kpi-label">APPROVED</span>
+                <span class="kpi-value text-green">{computedStats.approved}</span>
+                <span class="kpi-sub">Approved for update</span>
+            </div>
+
+            <div class="kpi-tile kpi-updated" onclick={handleFilterUpdated} title="Filter by Record Updated">
+                <span class="kpi-label">RECORD UPDATED</span>
+                <span class="kpi-value text-gold">{computedStats.updated}</span>
+                <span class="kpi-sub">Synced to applicant file</span>
+            </div>
+        </section>
+
+        <!-- Advanced Toolbar with Status Pills, Course & Priority Filters -->
+        <section class="toolbar-card">
+            <!-- Row 1: Search & Status Pills -->
+            <div class="toolbar-top-row">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input
+                        type="text"
+                        class="v-input search-input"
+                        placeholder="Search by Case ID (e.g. 7178SD001), applicant, email, notes..."
+                        value={searchKey}
+                        oninput={handleSearchChange}
+                    />
+                    <template if:true={searchKey}>
+                        <button class="clear-search-btn" onclick={handleClearSearch} title="Clear search">✕</button>
+                    </template>
+                </div>
+
+                <div class="filter-pills-row">
+                    <template for:each={filterOptions} for:item="opt">
+                        <button
+                            key={opt.value}
+                            class={opt.cssClass}
+                            data-value={opt.value}
+                            onclick={handleSelectStatusFilter}
+                        >
+                            <span>{opt.label}</span>
+                            <span class="pill-count-bubble">{opt.count}</span>
+                        </button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Row 2: Secondary Dropdown Filters -->
+            <div class="toolbar-bottom-row">
+                <div class="secondary-filters-group">
+                    <!-- Course Track Filter (Salesforce, SDE, AI PE) -->
+                    <div class="filter-select-wrap">
+                        <label class="filter-mini-label">Course Track:</label>
+                        <select class="v-select" value={courseFilter} onchange={handleCourseFilterChange}>
+                            <option value="All">All Courses</option>
+                            <option value="SDE">SDE (7178SD)</option>
+                            <option value="Salesforce">Salesforce (7178SF)</option>
+                            <option value="AI PE">AI PE (7178FS)</option>
+                        </select>
+                    </div>
+
+                    <!-- Priority Filter -->
+                    <div class="filter-select-wrap">
+                        <label class="filter-mini-label">Priority:</label>
+                        <select class="v-select" value={priorityFilter} onchange={handlePriorityFilterChange}>
+                            <option value="All">All Priorities</option>
+                            <option value="Urgent">Urgent</option>
+                            <option value="High">High</option>
+                            <option value="Standard">Standard</option>
+                        </select>
+                    </div>
+
+                    <!-- Sort By -->
+                    <div class="filter-select-wrap">
+                        <label class="filter-mini-label">Sort By:</label>
+                        <select class="v-select" value={sortBy} onchange={handleSortChange}>
+                            <option value="date-desc">Newest First</option>
+                            <option value="date-asc">Oldest First</option>
+                            <option value="priority">Priority (Urgent → Standard)</option>
+                            <option value="case-id">Case ID (A-Z)</option>
+                        </select>
+                    </div>
+
+                    <!-- Clear All Filters Button -->
+                    <template if:true={hasActiveFilters}>
+                        <button class="v-btn v-btn-ghost btn-sm" onclick={handleResetFilters}>
+                            <span>✕ Reset Filters</span>
+                        </button>
+                    </template>
+                </div>
+
+                <div class="filter-summary-text">
+                    Showing <strong>{filteredCasesCount}</strong> of <strong>{totalCasesCount}</strong> cases
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Cases Table Card -->
+        <main class="table-card">
+            <template if:true={isLoading}>
+                <div class="loading-box">
+                    <lightning-spinner alternative-text="Loading Cases..." size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <template if:false={isLoading}>
+                <template if:true={hasCases}>
+                    <div class="table-responsive">
+                        <table class="v-table">
+                            <thead>
+                                <tr>
+                                    <th>CASE ID</th>
+                                    <th>APPLICANT</th>
+                                    <th>COURSE TRACK</th>
+                                    <th>REQUESTED FIELD(S)</th>
+                                    <th>PRIORITY</th>
+                                    <th>STATUS</th>
+                                    <th>SF-ADMIN NOTES</th>
+                                    <th>DATE SUBMITTED</th>
+                                    <th class="text-right">ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={filteredCases} for:item="c">
+                                    <tr key={c.Id} class="case-row">
+                                        <!-- Case ID with Course Indicator -->
+                                        <td>
+                                            <div class="case-id-cell">
+                                                <span class="font-mono text-gold font-bold case-id-text">{c.Name}</span>
+                                                <span class="course-mini-tag">{c.courseCode}</span>
+                                            </div>
+                                        </td>
+
+                                        <!-- Applicant -->
+                                        <td>
+                                            <div class="applicant-cell">
+                                                <span class="app-name">{c.Applicant_Name__c}</span>
+                                                <span class="app-email">{c.Applicant_Email__c}</span>
+                                            </div>
+                                        </td>
+
+                                        <!-- Course Track -->
+                                        <td>
+                                            <span class="track-badge">{c.Enrolled_Program_Track__c}</span>
+                                        </td>
+
+                                        <!-- Changed Fields -->
+                                        <td>
+                                            <div class="fields-cell">
+                                                <span class="fields-tag" title={c.Changed_Fields__c}>{c.Changed_Fields__c}</span>
+                                            </div>
+                                        </td>
+
+                                        <!-- Priority -->
+                                        <td>
+                                            <span class={c.priorityClass}>{c.Priority__c}</span>
+                                        </td>
+
+                                        <!-- Status -->
+                                        <td>
+                                            <span class={c.statusClass}>{c.Status__c}</span>
+                                        </td>
+
+                                        <!-- SF-ADMIN Notes Preview & Quick Edit -->
+                                        <td>
+                                            <div class="admin-notes-cell" onclick={handleOpenNotesModal} data-id={c.Id} title="Click to view/edit SF-ADMIN Notes">
+                                                <template if:true={c.hasAdminNotes}>
+                                                    <span class="admin-notes-text">{c.SF_Admin_Notes__c}</span>
+                                                </template>
+                                                <template if:false={c.hasAdminNotes}>
+                                                    <span class="admin-notes-empty">+ Add Notes</span>
+                                                </template>
+                                            </div>
+                                        </td>
+
+                                        <!-- Date -->
+                                        <td class="text-muted">{c.formattedDate}</td>
+
+                                        <!-- Actions -->
+                                        <td class="text-right">
+                                            <div class="action-buttons-cell">
+                                                <button
+                                                    class="v-btn v-btn-icon-btn"
+                                                    data-id={c.Id}
+                                                    onclick={handleOpenNotesModal}
+                                                    title="Edit SF-ADMIN Notes"
+                                                >
+                                                    📝
+                                                </button>
+                                                <button
+                                                    class="v-btn v-btn-review"
+                                                    data-id={c.Id}
+                                                    onclick={handleOpenReviewModal}
+                                                >
+                                                    Review
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+
+                <template if:false={hasCases}>
+                    <div class="empty-state-box">
+                        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#64677a" stroke-width="1.5">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="9" y1="15" x2="15" y2="15"/>
+                        </svg>
+                        <h3>No Cases Found</h3>
+                        <p>There are no applicant detail change requests matching your current filter criteria.</p>
+                        <template if:true={hasActiveFilters}>
+                            <button class="v-btn v-btn-secondary mt-2" onclick={handleResetFilters}>
+                                Reset All Filters
+                            </button>
+                        </template>
+                    </div>
+                </template>
+            </template>
+        </main>
+
+        <!-- Case Detail & Comprehensive Review Modal -->
+        <template if:true={selectedCase}>
+            <div class="modal-backdrop" onclick={handleCloseModal}>
+                <div class="modal-box" onclick={stopPropagation}>
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                        <div class="modal-header-info">
+                            <div class="modal-case-header-row">
+                                <span class="modal-case-number">{selectedCase.Name}</span>
+                                <span class="track-badge-modal">{selectedCase.Enrolled_Program_Track__c}</span>
+                                <span class={selectedCase.statusClass}>{selectedCase.Status__c}</span>
+                            </div>
+                            <h2>Applicant Change Request Review</h2>
+                            <p class="modal-sub">
+                                Submitted by <strong>{selectedCase.Applicant_Name__c}</strong> ({selectedCase.Applicant_Email__c}) • Enrolled in {selectedCase.Enrolled_Program_Track__c}
+                            </p>
+                        </div>
+                        <button class="modal-close-btn" onclick={handleCloseModal} title="Close">✕</button>
+                    </div>
+
+                    <!-- Modal Body -->
+                    <div class="modal-body">
+                        <!-- Diff Comparison Table -->
+                        <div class="review-section">
+                            <h4 class="section-title">Requested Changes (11 Parameter Verification)</h4>
+                            <div class="diff-table-wrap">
+                                <table class="diff-table">
+                                    <thead>
+                                        <tr>
+                                            <th>FIELD NAME</th>
+                                            <th>CURRENT VALUE IN RECORD</th>
+                                            <th>REQUESTED CORRECTION</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={parsedChanges} for:item="item">
+                                            <tr key={item.fieldName}>
+                                                <td class="font-bold">{item.fieldName}</td>
+                                                <td class="text-muted">{item.currentVal}</td>
+                                                <td class="text-gold font-bold">{item.requestedVal}</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Applicant Justification -->
+                        <div class="review-section">
+                            <h4 class="section-title">Applicant's Stated Reason</h4>
+                            <div class="reason-quote-box">
+                                "{selectedCase.Reason_for_Change__c}"
+                            </div>
+                        </div>
+
+                        <!-- SF-ADMIN Notes Field Section -->
+                        <div class="review-section">
+                            <div class="section-header-flex">
+                                <h4 class="section-title">SF-ADMIN Notes</h4>
+                                <span class="section-tag-gold">Internal Admin Field</span>
+                            </div>
+                            <textarea
+                                class="v-textarea font-mono"
+                                placeholder="Write internal SF-ADMIN notes, document validation checklists, verification codes..."
+                                rows="3"
+                                value={currentAdminNotes}
+                                oninput={handleAdminNotesChange}
+                            ></textarea>
+                        </div>
+
+                        <!-- Admissions Reviewer Remarks -->
+                        <div class="review-section">
+                            <h4 class="section-title">Admissions Reviewer Remarks (Student Facing)</h4>
+                            <textarea
+                                class="v-textarea"
+                                placeholder="Enter public verification remarks or guidance for the applicant..."
+                                rows="2"
+                                value={reviewerRemarks}
+                                oninput={handleRemarksChange}
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer Actions -->
+                    <div class="modal-footer">
+                        <button class="v-btn v-btn-outline" onclick={handleCloseModal}>Cancel</button>
+
+                        <div class="action-btn-group">
+                            <button
+                                class="v-btn v-btn-save-notes"
+                                onclick={handleSaveNotesOnly}
+                                disabled={isProcessing}
+                                title="Save SF-ADMIN Notes without altering Case status"
+                            >
+                                💾 Save Admin Notes
+                            </button>
+
+                            <button
+                                class="v-btn v-btn-danger"
+                                data-status="Rejected"
+                                onclick={handleUpdateStatus}
+                                disabled={isProcessing}
+                            >
+                                Reject Request
+                            </button>
+
+                            <button
+                                class="v-btn v-btn-amber"
+                                data-status="In Review"
+                                onclick={handleUpdateStatus}
+                                disabled={isProcessing}
+                            >
+                                Mark In Review
+                            </button>
+
+                            <button
+                                class="v-btn v-btn-success"
+                                data-status="Approved"
+                                onclick={handleUpdateStatus}
+                                disabled={isProcessing}
+                            >
+                                Approve Request
+                            </button>
+
+                            <button
+                                class="v-btn v-btn-primary"
+                                data-status="Record Updated"
+                                onclick={handleUpdateStatus}
+                                disabled={isProcessing}
+                            >
+                                Sync & Update Record
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Quick SF-ADMIN Notes Modal -->
+        <template if:true={notesModalCase}>
+            <div class="modal-backdrop" onclick={handleCloseNotesModal}>
+                <div class="modal-box modal-box-sm" onclick={stopPropagation}>
+                    <div class="modal-header">
+                        <div>
+                            <span class="modal-case-number">{notesModalCase.Name}</span>
+                            <h3>Edit SF-ADMIN Notes</h3>
+                            <p class="modal-sub">Applicant: {notesModalCase.Applicant_Name__c} ({notesModalCase.Applicant_Email__c})</p>
+                        </div>
+                        <button class="modal-close-btn" onclick={handleCloseNotesModal} title="Close">✕</button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="review-section">
+                            <label class="field-label-notes">Internal Administrator Notes:</label>
+                            <textarea
+                                class="v-textarea font-mono"
+                                placeholder="Write internal SF-ADMIN notes for this applicant record..."
+                                rows="5"
+                                value={quickNotesValue}
+                                oninput={handleQuickNotesInput}
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="v-btn v-btn-outline" onclick={handleCloseNotesModal}>Cancel</button>
+                        <button class="v-btn v-btn-primary" onclick={handleSaveQuickNotes} disabled={isProcessing}>
+                            {isProcessing ? 'Saving...' : 'Save SF-ADMIN Notes'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

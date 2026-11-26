@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Valoria Case Tracking Dashboard Tab</description>
+    <flexiPage>Valoria_Case_Tracking_Dashboard</flexiPage>
+    <label>Case Tracking Dashboard</label>
+    <motif>Custom62: Chalkboard</motif>
+</CustomTab>
